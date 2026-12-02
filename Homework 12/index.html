@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html>
+<style>
+#container {
+  width: 400px;
+  height: 400px;
+  position: relative;
+  background: yellow;
+}
+
+#animate {
+  width: 50px;
+  height: 50px;
+  position: absolute;
+  background-color: red;
+}
+</style>
+
+<body>
+
+<h2>Bouncing Square Animation</h2>
+
+<p>
+  <button onclick="startMove()">Start</button>
+  <button onclick="pauseMove()">Pause</button>
+  <button onclick="resetMove()">Reset</button>
+</p>
+
+<p>
+  Speed:
+  <input type="range" id="speed" min="1" max="10" value="4">
+  <span id="speedValue">4</span>
+</p>
+
+<div id="container">
+  <div id="animate"></div>
+</div>
+
+<script>
+let id = null;
+
+const elem = document.getElementById("animate");
+const speedSlider = document.getElementById("speed");
+const speedValue = document.getElementById("speedValue");
+
+let posX = 0;
+let posY = 0;
+
+let dx = 1;
+let dy = 1;
+
+let lastTime = null;
+
+const colors = ["red", "blue", "green", "purple", "orange"];
+let colorIndex = 0;
+
+// Update speed slider
+speedSlider.addEventListener("input", function() {
+  speedValue.textContent = speedSlider.value;
+});
+
+// Start animation
+function startMove() {
+  if (id === null) {
+    lastTime = null;
+    id = requestAnimationFrame(frame);
+  }
+}
+
+// Pause animation
+function pauseMove() {
+  if (id !== null) {
+    cancelAnimationFrame(id);
+    id = null;
+  }
+}
+
+// Reset animation
+function resetMove() {
+  pauseMove();
+
+  posX = 0;
+  posY = 0;
+
+  dx = 1;
+  dy = 1;
+
+  colorIndex = 0;
+
+  elem.style.left = "0px";
+  elem.style.top = "0px";
+  elem.style.backgroundColor = "red";
+}
+
+// Change color when hitting a wall
+function changeColor() {
+  colorIndex = (colorIndex + 1) % colors.length;
+  elem.style.backgroundColor = colors[colorIndex];
+}
+
+// Animation using requestAnimationFrame
+function frame(timestamp) {
+
+  if (lastTime === null) {
+    lastTime = timestamp;
+  }
+
+  let deltaTime = Math.min(timestamp - lastTime, 50);
+  lastTime = timestamp;
+
+  let speed = Number(speedSlider.value);
+
+  // Move square
+  posX += dx * speed * deltaTime / 16.67;
+  posY += dy * speed * deltaTime / 16.67;
+
+  // Check right and left boundaries
+  if (posX >= 350) {
+    posX = 350;
+    dx = -1;
+    changeColor();
+  } else if (posX <= 0) {
+    posX = 0;
+    dx = 1;
+    changeColor();
+  }
+
+  // Check top and bottom boundaries
+  if (posY >= 350) {
+    posY = 350;
+    dy = -1;
+    changeColor();
+  } else if (posY <= 0) {
+    posY = 0;
+    dy = 1;
+    changeColor();
+  }
+
+  // Update square position
+  elem.style.left = posX + "px";
+  elem.style.top = posY + "px";
+
+  // Continue animation
+  id = requestAnimationFrame(frame);
+}
+</script>
+
+</body>
+</html>
