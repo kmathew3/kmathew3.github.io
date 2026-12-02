@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <style>
@@ -48,19 +47,17 @@ let posX = 0;
 let posY = 0;
 
 let dx = 1;
-let dy = 1;
+let dy = 0.6;
 
 let lastTime = null;
 
 const colors = ["red", "blue", "green", "purple", "orange"];
 let colorIndex = 0;
 
-// Update speed slider
 speedSlider.addEventListener("input", function() {
   speedValue.textContent = speedSlider.value;
 });
 
-// Start animation
 function startMove() {
   if (id === null) {
     lastTime = null;
@@ -68,7 +65,6 @@ function startMove() {
   }
 }
 
-// Pause animation
 function pauseMove() {
   if (id !== null) {
     cancelAnimationFrame(id);
@@ -76,7 +72,6 @@ function pauseMove() {
   }
 }
 
-// Reset animation
 function resetMove() {
   pauseMove();
 
@@ -84,7 +79,7 @@ function resetMove() {
   posY = 0;
 
   dx = 1;
-  dy = 1;
+  dy = 0.6;
 
   colorIndex = 0;
 
@@ -93,13 +88,11 @@ function resetMove() {
   elem.style.backgroundColor = "red";
 }
 
-// Change color when hitting a wall
 function changeColor() {
   colorIndex = (colorIndex + 1) % colors.length;
   elem.style.backgroundColor = colors[colorIndex];
 }
 
-// Animation using requestAnimationFrame
 function frame(timestamp) {
 
   if (lastTime === null) {
@@ -111,37 +104,24 @@ function frame(timestamp) {
 
   let speed = Number(speedSlider.value);
 
-  // Move square
   posX += dx * speed * deltaTime / 16.67;
   posY += dy * speed * deltaTime / 16.67;
 
-  // Check right and left boundaries
-  if (posX >= 350) {
-    posX = 350;
-    dx = -1;
-    changeColor();
-  } else if (posX <= 0) {
-    posX = 0;
-    dx = 1;
+  if (posX >= 350 || posX <= 0) {
+    dx *= -1;
+    posX = Math.max(0, Math.min(posX, 350));
     changeColor();
   }
 
-  // Check top and bottom boundaries
-  if (posY >= 350) {
-    posY = 350;
-    dy = -1;
-    changeColor();
-  } else if (posY <= 0) {
-    posY = 0;
-    dy = 1;
+  if (posY >= 350 || posY <= 0) {
+    dy *= -1;
+    posY = Math.max(0, Math.min(posY, 350));
     changeColor();
   }
 
-  // Update square position
   elem.style.left = posX + "px";
   elem.style.top = posY + "px";
 
-  // Continue animation
   id = requestAnimationFrame(frame);
 }
 </script>
